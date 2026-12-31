@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Admin Login</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><form class="login" method="post"><h2>🔐 Admin Login</h2>
+{% if error %}<p style="color:#c62828">{{ error }}</p>{% endif %}
+<input type="password" name="password" placeholder="Admin password" required autofocus>
+<button>Login</button></form></body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script></head>
+<body style="display:block;height:auto"><div class="app admin">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h1>📊 HealthBuddy Admin Dashboard</h1><a href="/admin/logout">Logout</a></div>
+<div class="kpis">
+<div class="card kpi"><b id="total">0</b>Total messages</div>
+<div class="card kpi"><b id="today">0</b>Messages today</div>
+<div class="card kpi"><b id="up">0</b>👍 Helpful</div>
+<div class="card kpi"><b id="down">0</b>👎 Not helpful</div></div>
+<div class="grid">
+<div class="card"><h3>Messages per day</h3><canvas id="c1"></canvas></div>
+<div class="card"><h3>Most asked diseases</h3><canvas id="c2"></canvas></div>
+<div class="card"><h3>Intent distribution</h3><canvas id="c3"></canvas></div>
+<div class="card"><h3>Language usage</h3><canvas id="c4"></canvas></div>
+<div class="card" style="grid-column:1/-1"><h3>Unanswered queries (improve the knowledge base!)</h3><ul id="un"></ul></div></div>
+<script>
+fetch('/admin/stats').then(r=>r.json()).then(s=>{
+ total.textContent=s.total; today.textContent=s.today;
+ const f=k=>(s.feedback.find(x=>String(x.label)===k)||{c:0}).c; up.textContent=f('1'); down.textContent=f('-1');
+ const mk=(id,type,rows)=>new Chart(document.getElementById(id),{type,data:{labels:rows.map(r=>r.label),
+  datasets:[{data:rows.map(r=>r.c),backgroundColor:['#0f9d8a','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#14b8a6','#ec4899','#64748b']}]},
+  options:{plugins:{legend:{display:type!=='bar'&&type!=='line'}}}});
+ mk('c1','line',s.daily); mk('c2','bar',s.diseases); mk('c3','doughnut',s.intents); mk('c4','pie',s.langs);
+ un.innerHTML=s.unanswered.length?s.unanswered.map(u=>'<li>'+u.user_message.replace(/</g,'&lt;')+' <small>('+u.created_at+')</small></li>').join(''):'<li>None 🎉</li>';
+});
+</script></div></body></html>
